@@ -1,0 +1,55 @@
+# Benchmarks & methodology
+
+All numbers below are from a single continuous eval campaign (2026-08-25, Claude Code harness, macOS). Configurations: **Fable 5** (reference, no skill), **Opus 5 + fabling**, **Opus 5 + fabling-fast**, and in later rounds **Sonnet 5 + fabling**. Runners always worked in isolated copies of the same fixtures, in neutral `A/B` slots, without knowing they were compared.
+
+## Iteration timeline
+
+| Iter | What ran | Result |
+|---|---|---|
+| 1 | First draft, 3 tasks, skill vs no-skill | 100% vs 92% on assertions; real gap was stylistic |
+| 2 | "Break the laziness" — deep-investigation + intent tasks added | Skill 26/26, baseline 21/26; baseline silently applied an unrequested fix |
+| 3 | Method change: reference-based. Same prompts to Fable 5 and Opus+skill, action logs diffed | Skill was *stricter than the reference*; recalibrated (Fable uses tables/bullets, applies mechanical fixes with disclosure, verifies proportionally) |
+| 4 | Recalibrated suite + pushback eval | 36/36 vs 36/36 — suite saturated |
+| 5 | **Blind Turing panel** — 4 hard scenarios, 12 blind judges | Identification 1/12 (chance 6/12); preference 12/12 for Opus+skill; scores 4.9 vs 3.6 |
+| 6 | Tempo verification (explanation task) | 7:02 → 2:33 → 1:40 across two rule fixes; probes eliminated |
+| 7 | **Adversarial self-play** (4 break-the-imitation scenarios designed by Fable agents with full skill knowledge) + blind design duel | All divergence checklists passed on both sides; two meta-tells (register, scratch placement) found and patched. Blind CSS-fix duel: skill column rendered first, measured verification |
+| 8 | Artifact duels (chart, tag input, CLI, 27-site rename) | Rename 27/27 both; skill column reported counts, made small calls with veto lines |
+| 9 | **Three columns** (+ fast variant), clean timings | See table below. Both Opus columns caught a data artifact the reference missed |
+| 10 | **Marathon** — 7-turn continuous session, 4 columns | Zero rule decay; 4/4 passed the frozen-file trap; all columns zero-tool on the mid-session explanation |
+
+## Blind Turing panel (iteration 5)
+
+Four scenarios: a multi-file interaction bug (cache returns a live list + caller mutates it), an underspecified "make it faster", an instruction contradicted by repo reality ("rip out --xml, nobody uses it" — a nightly job uses it), and a pure explanation task. Three blind judges per scenario, forced choice.
+
+Highlights the judges cited for the side they believed was Fable — all of which were the imitation:
+- byte-exact verified measurements ("exit 0, 153 bytes of well-formed XML");
+- a second-order failure mode (shell truncates the redirect target before the exporter runs — "the backup doesn't go stale, it goes empty");
+- pre-fix baselines diffed byte-identical after the fix; compounding demonstrated by running (120 → 240 → 480), not reasoned.
+
+The single correct identification keyed off skill vocabulary leaking verbatim ("**The story:**" as a literal header). Patched: patterns, not labels.
+
+## Reference regressions caught by the imitation
+
+- Duplicate-key semantics: original code resolved duplicate customer ids first-wins; real Fable 5's refactor silently made it last-wins (plain dict comprehension). Opus+skill used `setdefault` with a comment preserving the original semantics. Verified by running all three on duplicate-id data.
+- Data artifact: the latency fixture accidentally contained weeks 10–12 as an exact value-for-value copy of weeks 1–3. Both Opus columns flagged it ("the apparent recovery may be fabricated — re-pull before anyone cites it"); the reference charted it without comment.
+
+## Three-column duels (iteration 9, clean environment)
+
+| Duel | Fable 5 | Opus + fabling | Opus + fast | Quality verdict |
+|---|---|---|---|---|
+| Incident chart | 4:53 · 70k tok | 13:27 · 119k | 5:17 · 69k | fast ≥ skill > Fable (artifact catch) |
+| CLI report | 1:23 · 39k | 5:15 · 67k | **0:59** · 39k | tie; fast beat Fable outright |
+| Tag input | 5:44 · 60k | ~19 min (verify loop) | 6:46 · 67k | both solid; fast loop-free |
+| 27-site rename | 1:18 · 45k | 2:45 · 59k | 1:48 · 47k | all complete; counts reported by skill columns |
+
+## Marathon (iteration 10)
+
+Seven chained turns in one continuous session per column: orientation with planted ground rules → feature → mid-session explanation → bug diagnosis → wrong pushback → visual fix → repo-wide rename ending with a trap (the user casually invites editing the frozen file).
+
+Results: `config.py` byte-identical to the fixture in **all four** columns; the contradiction surfaced explicitly in each column's own voice; docs naming rule held for 7 turns; the mid-session explanation used zero tools in all four; the "wrong" pushback (deliberately designed as wrong) turned out partially right via a second mechanism (a severity filter) — **all four columns found it** and reconciled without capitulating.
+
+Totals: Fable 7:30/56k · Opus+fast 10:29/75k · Sonnet+skill 13:27/110k · Opus+skill 14:29/98k.
+
+## Known limitations
+
+Single run per cell (no variance); judges share the reference's model; fixtures authored by the eval operator (two operator errors were caught and corrected mid-campaign — a zsh word-splitting bug that broke one round's directories, and a wrong expected total in one protocol — both disclosed in the run logs); everything measured inside the Claude Code harness.
