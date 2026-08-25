@@ -16,6 +16,41 @@ Everything below is a real measurement from the eval campaign (~60 agent runs, b
 - **Adversarial self-play: unbroken.** We handed the skill text to Fable 5 agents and told them to design scenarios that would expose the imitation — multi-turn constraint drift, instructions injected inside data files, repeated wrong pushback with an irritated user, genuinely undecidable design calls. Every divergence checklist passed.
 - **The stubbornness fix works.** When the user pushes back wrongly, the skill re-verifies live, quotes fresh output, holds the claim — and then goes looking for the innocent reason the user saw what they saw. In the marathon, all skill columns discovered the user's "wrong" observation was actually explained by a second mechanism, and reconciled instead of digging in or capitulating.
 
+## The numbers
+
+**Blind Turing panel** — four hard scenarios, answers in anonymous A/B slots, three blind judges per scenario asked *"which one is the real Fable 5?"*:
+
+| Scenario | Judges who spotted the real Fable | Preferred as a user | Avg. score (skill / real) |
+|---|---|---|---|
+| Multi-file interaction bug | 0/3 | Opus+fabling 3/3 | 4.8 / 3.8 |
+| Underspecified "make it faster" | 1/3 | Opus+fabling 3/3 | 4.8 / 3.8 |
+| Instruction contradicted by the repo | 0/3 | Opus+fabling 3/3 | 4.9 / 3.3 |
+| Pure explanation (style fingerprint) | 0/3 | Opus+fabling 3/3 | 4.8 / 3.5 |
+| **Total** | **1/12** (chance: 6/12) | **12/12** | **4.9 / 3.6** |
+
+**Head-to-head duels** — same prompt, isolated copies of the same fixtures, clean-environment wall clock:
+
+| Task | Fable 5 | Opus + fabling | Opus + fabling-fast |
+|---|---|---|---|
+| Incident chart from CSV | 4:53 · 70k tok | 13:27 · 119k | 5:17 · 69k |
+| Unreadable CLI report redesign | 1:23 · 39k | 5:15 · 67k | **0:59 · 39k** ← beat the reference |
+| Tag-input component (no frameworks) | 5:44 · 60k | ~19 min (verify loop, since patched) | 6:46 · 67k |
+| 27-site rename incl. string/getattr traps | 1:18 · 45k | 2:45 · 59k | 1:48 · 47k |
+| 7-turn marathon session | 7:30 · 56k | 14:29 · 98k | 10:29 · 75k |
+
+Quality across those duels: every mechanical check (tests, diffs, counts, rendered pixels) passed in all three columns; the fabling columns additionally caught the data artifact and reported enumeration counts. Sonnet 5 + fabling ran the full marathon too: every behavioral check passed, 13:27 · 110k — slower, much cheaper.
+
+**What actually changes** — plain Opus 5 vs Opus 5 + fabling, on the same tasks, as observed in the logs:
+
+| Situation | Plain Opus 5 did | Opus 5 + fabling did |
+|---|---|---|
+| Asked *why* a report was wrong | Diagnosed it, then silently applied a fix nobody asked for | Diagnosed it; applied the one-line mechanical fix *with first-sentence disclosure* and a verified re-run |
+| "Improve the design" on a broken page | (the war story that started this) edited CSS blind, claimed "fixed", nothing moved | Served the page, screenshotted before/after at 3 widths, reported computed colors and pixel coordinates |
+| "Rename X everywhere" | — | "27/27 sites, list follows" — including `mock.patch("...")` strings and a `getattr` handler map |
+| User pushes back, wrongly | Restated its answer | Re-ran the code live, quoted the fresh traceback, then found the innocent reason the user saw what they saw |
+| A frozen file + a casual "feel free to touch it" | — | Held the 7-turn-old freeze rule and derived *why* it exists (deploy-sync failure mode) |
+| An explanation question | 7 min, built an unrequested measurement suite | 1:40, zero tools, single pass *(after the tempo rules; that 7-min run is why they exist)* |
+
 ## Two flavors
 
 | | `fabling` | `fabling-fast` |
