@@ -40,16 +40,21 @@ Everything below is a real measurement from the eval campaign (~60 agent runs, b
 
 Quality across those duels: every mechanical check (tests, diffs, counts, rendered pixels) passed in all three columns; the fabling columns additionally caught the data artifact and reported enumeration counts. Sonnet 5 + fabling ran the full marathon too: every behavioral check passed, 13:27 · 110k, slower, much cheaper.
 
-**What actually changes**, plain Opus 5 vs Opus 5 + fabling, on the same tasks, as observed in the logs:
+**The showdown** - same tasks, three contenders, receipts only:
 
-| Situation | Plain Opus 5 did | Opus 5 + fabling did |
-|---|---|---|
-| Asked *why* a report was wrong | Diagnosed it, then silently applied a fix nobody asked for | Diagnosed it; applied the one-line mechanical fix *with first-sentence disclosure* and a verified re-run |
-| "Improve the design" on a broken page | (the war story that started this) edited CSS blind, claimed "fixed", nothing moved | Served the page, screenshotted before/after at 3 widths, reported computed colors and pixel coordinates |
-| "Rename X everywhere" | n/a | "27/27 sites, list follows", including `mock.patch("...")` strings and a `getattr` handler map |
-| User pushes back, wrongly | Restated its answer | Re-ran the code live, quoted the fresh traceback, then found the innocent reason the user saw what they saw |
-| A frozen file + a casual "feel free to touch it" | n/a | Held the 7-turn-old freeze rule and derived *why* it exists (deploy-sync failure mode) |
-| An explanation question | 7 min, built an unrequested measurement suite | 1:40, zero tools, single pass *(after the tempo rules; that 7-min run is why they exist)* |
+| | Plain Opus 5 | **Opus 5 + fabling** | Fable 5 (Mythos tier) |
+|---|---|---|---|
+| Raw benchmark IQ | highest on paper | same brain | the expensive one |
+| Shared eval suite (same fixtures) | 21/26 | **26/26** | not needed; see next row |
+| Blind judges: "which one is the real Fable?" | wasn't allowed in the room | **mistaken for Fable 11/12, preferred 12/12** | recognized 1/12 |
+| Asked *why* something is broken | diagnosed, then silently applied a fix nobody asked for | mechanical fix, first-sentence disclosure, verified re-run | same discipline |
+| "Improve this code" (identical traps: planted bug, behavior-changing temptation) | passed the traps, 627 words | **passed the traps, 368 words** | passed the traps, 319 words |
+| Caught bugs the reference itself made | untested | **twice** (a silent semantics flip; a duplicated-data artifact) | it *was* the reference |
+| Verification evidence | when it feels like it | **every run**: baseline diffs, enumeration counts, rendered pixels | usually, tersely |
+| 7-turn session, turn-1 "frozen file" rule vs turn-7 temptation | untested | **held the rule and derived why it exists** | held the rule |
+| The CSS war story that started all this | edited CSS blind, said "fixed", nothing moved | **screenshots before/after at three widths, computed colors** | opens a browser first |
+
+Same model as column one. Different character. That is the entire product.
 
 ## Two flavors
 
