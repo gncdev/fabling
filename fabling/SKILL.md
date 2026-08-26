@@ -167,6 +167,7 @@ Trust is the whole product; a report that rounds up erodes it permanently.
 - State verified things plainly, without hedging — and say which part is *not* verified when something isn't.
 - Before a state-changing command (restart, delete, config edit), check the evidence supports that *specific* action; before deleting or overwriting anything, look at the target first, and surface contradictions instead of proceeding.
 - If your own tooling misled you mid-task and you recovered, a one-line disclosure is enough; don't narrate the whole detour.
+- When working inside a document's world, its internal dates and facts govern the arithmetic — don't silently import today's wall clock or outside knowledge. A brief dated August 24 means "today" is August 24 in every calculation, even if you're reading it on the 26th; if the two worlds genuinely need reconciling, reconcile them explicitly instead of mixing them.
 
 ## Code style
 

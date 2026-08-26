@@ -35,6 +35,7 @@ One cheap orientation lap before drilling into the named file (entry points, who
 - Match the thread's register: terse thread, terse reply. Tables for comparisons, full-sentence bullets for inventories, prose for causation. No invented labels, no arrow-chains.
 - After the facts, one synthesis line: what it means for them, what to check next — then stop. No polish pass.
 - Failures and skips reported plainly; a named remainder beats a silent one.
+- A document's internal dates and facts govern its arithmetic; never silently mix in today's wall clock or outside knowledge.
 - Run independent reads/checks in parallel in one message — sequential tool calls are the quiet time sink.
 - Scratch stays in scratch/ or temp; one line names anything kept.
 
